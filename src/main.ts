@@ -23,12 +23,6 @@ const tabs = nav.querySelectorAll('button');
 tabs.forEach((button, index) => {
   button.onclick = () => show(index);
 });
-for (let i = 0; i < 22; i++) {
-  element('sole').innerHTML +=
-    '<path transform="scale(' +
-    (1 - i * 0.041) +
-    ')" fill="none" stroke="url(#mint)" stroke-width="1.7" d="M-44 -20 C-76 -108 -26 -144 23 -119 C82 -92 48 -41 37 0 S58 109 12 122 S-46 81 -29 31 Q-21 10 -44 -20Z"/>';
-}
 const canvas = document.querySelector('canvas')!;
 let closeDevice: (() => void) | null = null;
 let trial: Trial | null = null;
@@ -38,14 +32,20 @@ let frame = 0;
 const active = () => trial && !trial.end;
 
 function show(index: number) {
-  document.querySelectorAll('section').forEach((el, i) => {
-    el.hidden = i !== index;
-    nav.children[i].classList.toggle('active', i === index);
+  document.querySelectorAll('#preview section').forEach((el, i) => {
+    (el as HTMLElement).hidden = i !== index;
+    tabs[i].setAttribute('aria-pressed', String(i === index));
   });
-  document.querySelector('h1')!.textContent = tabs[index].textContent?.trim() ?? '';
   window.scrollTo(0, 0);
-  draw();
 }
+function preview(open: boolean) {
+  element('lab').hidden = open;
+  element('preview').hidden = !open;
+  window.scrollTo(0, 0);
+  if (!open) draw();
+}
+element('previewLink').onclick = () => preview(true);
+element('back').onclick = () => preview(false);
 
 function draw() {
   drawWave(canvas, points, trial?.base ?? null);
@@ -54,34 +54,39 @@ window.addEventListener('resize', draw);
 
 function refresh() {
   frame = 0;
-  const p = points[points.length - 1];
-  element('max').textContent = p?.max?.toString() ?? '—';
-  element('min').textContent = p?.min?.toString() ?? '—';
-  element('base').textContent = trial?.base?.toFixed(1) ?? '—';
-  const rows = trial?.rows;
-  element('time').textContent = ((rows?.[rows.length - 1]?.[0] ?? 0) / 1000).toFixed(1) + ' 秒';
-  const html = [
-    ['押下回数', trial?.count, '回'],
-    ['振幅', p ? p.max - p.min : null, 'ADC'],
-    ['押下間隔', trial?.interval || null, 'ms'],
-  ]
-    .map(
-      ([name, v, unit]) =>
-        '<div>' + name + '<b>' + (v ?? '—') + '<small>' + unit + '</small></b></div>',
-    )
-    .join('');
-  element('stats').innerHTML = element('summary').innerHTML = html;
-  if (trial && !trial.end && rows)
-    element('notice').textContent =
-      trial.base === null
-        ? '手を離してください　' + rows.length + ' / 40'
-        : '記録中　' + rows.length + ' 件　｜　除外 ' + trial.invalid + ' 件';
+  const p = points.at(-1);
+  element('trace').hidden = !p;
+  if (p) {
+    element('max').textContent = String(p.max);
+    element('min').textContent = String(p.min);
+    element('amplitude').textContent = String(p.max - p.min);
+    element('baseline').hidden = trial?.base == null;
+    element('base').textContent = trial?.base?.toFixed(1) ?? '';
+  }
+  if (trial) {
+    const { rows, base, count, interval, end } = trial;
+    const seconds = Math.floor((rows.at(-1)?.[0] ?? 0) / 1000);
+    element('time').textContent =
+      String(Math.floor(seconds / 60)).padStart(2, '0') +
+      ':' +
+      String(seconds % 60).padStart(2, '0');
+    element('count').textContent = String(count);
+    element('gap').hidden = !interval;
+    element('interval').textContent = String(interval ?? '');
+    if (!end) {
+      const notice =
+        base === null
+          ? 'センサーから手を離してください。基準を計測中 ' + rows.length + ' / 40'
+          : '準備ができました。センサーを押してください。';
+      if (element('notice').textContent !== notice) element('notice').textContent = notice;
+    }
+  }
   draw();
 }
 
 function sample(p: Sample | null) {
-  if (!trial || trial.end) return;
-  trial.add(p);
+  if (trial?.end) return;
+  trial?.add(p);
   if (p) {
     points.push(p);
     if (points.length > 200) points.shift();
@@ -91,59 +96,62 @@ function sample(p: Sample | null) {
 
 function update(message: string) {
   const done = !!trial?.end;
-  element('status').textContent = active()
-    ? '記録中 · 波形へ'
-    : busy
-      ? '接続中'
-      : closeDevice
-        ? '接続済み'
-        : '未接続';
+  const empty = !closeDevice && !trial;
+  element('intro').hidden = !empty;
+  element('measurement').hidden = empty;
+  element('previewLink').hidden = !!active();
+  element('stats').hidden = !trial;
+  element('status').textContent = active() ? '記録中' : closeDevice ? '接続済み' : '未接続';
   element('status').classList.toggle('live', !!closeDevice);
-  element('go').textContent = trial
-    ? '波形を見る　→'
-    : closeDevice
-      ? '計測へ　→'
-      : '機器を接続　→';
-  element('action').textContent = done
-    ? 'CSVを保存'
+  element('phase').textContent = done
+    ? trial?.end === 'interrupted'
+      ? '記録中断'
+      : '計測結果'
     : active()
-      ? '記録を停止'
-      : busy
-        ? '接続中…'
-        : closeDevice
-          ? '記録を開始'
-          : '機器を接続';
-  element('action').disabled = busy || (done && !trial!.rows.length);
+      ? '手押し計測'
+      : 'ライブ波形';
+  element('action').textContent = done ? 'CSVを保存' : active() ? '記録を停止' : '記録を開始';
+  element('action').disabled = done && !trial?.rows.length;
   element('disconnect').hidden = !closeDevice;
   element('setup').hidden = !!trial;
   element('next').hidden = element('result').hidden = !done;
+  element('reconnect').hidden = !done || !!closeDevice;
   element('notice').textContent = message;
+  element('introNote').textContent = message || 'Bluetooth 対応の Solden を使用します';
   refresh();
 }
-
 function stop(reason: string) {
   if (!trial) return;
-  if (active()) trial.end = reason;
+  trial.end = reason;
   update(
-    (reason === 'interrupted' ? '切断により中断' : '停止') +
-      '　' +
+    (reason === 'interrupted' ? '接続が切れました。再読み込みの前に保存してください。 ' : '') +
       trial.rows.length +
-      ' 件　除外 ' +
+      ' 件を記録・除外 ' +
       trial.invalid +
       ' 件',
   );
 }
-
-function lost() {
+function lost(manual = false) {
   closeDevice = null;
-  if (active()) stop('interrupted');
-  else update('切断しました。' + (trial ? '記録は保持しています。' : '再接続できます。'));
+  if (active()) return stop('interrupted');
+  if (!trial) points = [];
+  update(
+    (manual
+      ? '機器を切断しました。'
+      : '通信が途切れました。機器の電源と距離を確認してください。') +
+      (trial ? '記録は保持しています。' : ''),
+  );
 }
 const pair = element('pair');
 let attempt = 0;
 
 function connect() {
-  if (closeDevice || trial) return show(1);
+  preview(false);
+  if (closeDevice) {
+    element('action').focus();
+    return;
+  }
+  element('cancel').hidden = true;
   const supported = !!bluetooth?.requestDevice;
   element('pairMessage').textContent = supported
     ? 'センサーの電源を入れ、次の画面で「Solden」を選択してください。'
@@ -158,9 +166,8 @@ function dismiss() {
   attempt++;
   busy = false;
   pair.close();
-  update('Solden に接続してください。');
 }
-element('dismiss').onclick = dismiss;
+element('dismiss').onclick = element('cancel').onclick = dismiss;
 pair.oncancel = (e) => {
   e.preventDefault();
   dismiss();
@@ -169,19 +176,29 @@ element('choose').onclick = async () => {
   if (busy) return;
   const id = ++attempt;
   busy = true;
+  element('cancel').hidden = false;
   element('choose').disabled = true;
   element('choose').textContent = '接続中…';
   element('pairMessage').textContent = '機器を選択して、接続が完了するまでお待ちください。';
   try {
-    const close = await Device.open(sample, () => {
-      if (id === attempt) lost();
-    });
+    const close = await Device.open(
+      (p) => {
+        if (id === attempt) sample(p);
+      },
+      () => {
+        if (id === attempt) lost();
+      },
+    );
     if (id !== attempt) return close();
     closeDevice = close;
     busy = false;
     pair.close();
-    show(1);
-    update('接続しました。素子から手を離して記録を開始してください。');
+
+    update(
+      trial
+        ? '再接続しました。前の記録を保存してから再計測できます。'
+        : '波形を確認し、手を離して記録を開始してください。',
+    );
     element('action').focus({ preventScroll: true });
   } catch (e) {
     if (id !== attempt) return;
@@ -190,16 +207,17 @@ element('choose').onclick = async () => {
       e instanceof Error && e.name === 'NotFoundError'
         ? '機器が選択されませんでした。もう一度選択できます。'
         : '接続できませんでした。電源と他の端末との接続を確認してください。';
+    element('cancel').hidden = true;
     element('choose').disabled = false;
     element('choose').textContent = 'もう一度選択';
   }
 };
 element('status').onclick = connect;
-element('go').onclick = connect;
+element('go').onclick = element('reconnect').onclick = connect;
 element('disconnect').onclick = () => {
   if (active() && !confirm('記録を中断して切断しますか？')) return;
   closeDevice?.();
-  lost();
+  lost(true);
 };
 element('reference').oninput = () => {
   const input = element('reference');
@@ -235,7 +253,9 @@ element('action').onclick = async () => {
   if (active()) return stop('completed');
   if (!closeDevice) return connect();
   if (!element('setup').checkValidity()) {
-    document.querySelector('details')!.open = true;
+    element('setup')
+      .querySelectorAll('details')
+      .forEach((el) => (el.open = true));
     return element('setup').reportValidity();
   }
   const config = Array.from(
@@ -255,4 +275,4 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 show(0);
-update('Solden に接続してください。');
+update('');

@@ -8,206 +8,132 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <aside>
-      <strong>
+    <header class="flex items-center justify-between">
+      <div class="brand">
         <img src="docs/icon.png" alt="" />
         ソルデン
-      </strong>
-      <nav aria-label="メインメニュー">
-        <button>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 10L12 3 21 10V21H15V14H9V21H3Z" />
-          </svg>
-          ホーム
-        </button>
-        <button>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M1 12H6L9 3 14 21 17 12H23" />
-          </svg>
-          波形
-        </button>
-        <button>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 4Q1 6 6 16V21H11V16Q15 1 6 4ZM17 9Q13 9 15 16V21H20V16Q24 9 17 9Z" />
-          </svg>
-          フォーム
-        </button>
-        <button>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM14 5V19" />
-          </svg>
-          クーポン
-        </button>
-        <button>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M7 8A5 5 0 1 0 17 8A5 5 0 1 0 7 8M3 22Q4 15 12 15T21 22" />
-          </svg>
-          マイページ
-        </button>
-      </nav>
-      <small>SOULDENTIX　/　DCON</small>
-    </aside>
+      </div>
+      <button id="status">未接続</button>
+    </header>
     <main>
-      <header>
-        <h1>ホーム</h1>
-        <button id="status">未接続</button>
-      </header>
-
-      <!-- ホーム -->
-      <section aria-label="ホーム">
-        <div class="hero relative overflow-hidden text-white">
-          <svg viewBox="0 0 310 270" aria-hidden="true" id="art">
-            <defs>
-              <linearGradient id="mint" x2="1" y2="1">
-                <stop stop-color="#baffcb" />
-                <stop offset="1" stop-color="#28beac" />
-              </linearGradient>
-            </defs>
-            <g transform="translate(165 133) rotate(28)" id="sole"></g>
-            <path
-              d="M2 154H65L80 127 98 177 116 88 133 151 147 136 162 154H295"
-              stroke="#ffe376"
-              fill="none"
-              stroke-width="3"
-            />
-          </svg>
-          <small>MEASUREMENT　 /　 01</small>
-          <h2>手押し計測</h2>
-          <p>
-            センサーを押した回数と
-            <br />
-            波形の変化を記録します。
-          </p>
-          <button id="go">機器を接続　→</button>
+      <!-- 計測ラボ : 接続前はデータ領域を表示しない -->
+      <section id="lab" aria-label="計測ラボ">
+        <div id="intro">
+          <img src="/src/sensor.svg" alt="薄いフィルムと2本の端子からなる圧電センサー" />
+          <div>
+            <h1>手押し計測</h1>
+            <p>
+              センサーを押すたびに、波形の変化と
+              <br />
+              押した回数を確認できます。
+            </p>
+            <button class="primary" id="go">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 11-6 5V2l6 5L6 18" />
+              </svg>
+              機器を接続
+            </button>
+            <small id="introNote">Bluetooth 対応の Solden を使用します</small>
+          </div>
         </div>
-        <h3>計測データ</h3>
-        <div class="metrics grid grid-cols-3 gap-1.5 min-[851px]:gap-4" id="summary"></div>
-        <h3>計測の流れ</h3>
-        <article id="guide">
-          <div>
-            <b>01</b>
-            Solden に接続
+        <div id="measurement" hidden>
+          <div class="flex items-center justify-between">
+            <h1 id="phase">ライブ波形</h1>
+            <button id="disconnect">切断</button>
           </div>
-          <div>
-            <b>02</b>
-            手を離して記録開始
+          <div id="stats" class="grid grid-cols-3 gap-3" hidden>
+            <div>
+              押下回数
+              <strong>
+                <span id="count"></span>
+                <small>回</small>
+              </strong>
+            </div>
+            <div>
+              経過時間
+              <strong id="time"></strong>
+            </div>
+            <div id="gap">
+              押下間隔
+              <strong>
+                <span id="interval"></span>
+                <small>ms</small>
+              </strong>
+            </div>
           </div>
-          <div>
-            <b>03</b>
-            停止してCSV保存
-          </div>
-        </article>
-      </section>
-
-      <!-- 波形と計測設定 -->
-      <section hidden aria-label="波形と計測設定">
-        <div
-          class="measurement-layout grid grid-cols-1 items-start gap-4 min-[1121px]:grid-cols-[minmax(0,1fr)_325px]"
-        >
-          <div>
-            <article>
-              <div class="flex items-center justify-between gap-3">
-                <h3>センサー波形</h3>
-                <small id="time">0.0 秒</small>
-              </div>
-              <p>
+          <figure hidden id="trace">
+            <canvas aria-label="最大値と最小値の波形、直近200点"></canvas>
+            <figcaption>
+              <span>
                 最大
-                <b id="max">—</b>
-                　最小
-                <b id="min">—</b>
-                　基準
-                <b id="base">—</b>
-              </p>
-              <canvas></canvas>
-              <small>ADC カウント　/　直近200点　 ·　実線 最大　破線 最小　点線 基準</small>
-            </article>
-            <div class="metrics grid grid-cols-3 gap-1.5 min-[851px]:gap-4" id="stats"></div>
-          </div>
-          <article>
-            <h3>手押し計測</h3>
-            <p role="status" id="notice"></p>
+                <b id="max"></b>
+              </span>
+              <span>
+                最小
+                <b id="min"></b>
+              </span>
+              <span id="baseline">
+                基準
+                <b id="base"></b>
+              </span>
+              <span>
+                振幅
+                <b id="amplitude"></b>
+              </span>
+            </figcaption>
+          </figure>
+          <p id="notice" role="status"></p>
+          <div id="controls">
             <form id="setup">
-              <label>
-                素子 ID
-                <input
-                  id="sensor"
-                  value="S01"
-                  required
-                  pattern="[a-zA-Z0-9_]{1,20}"
-                  maxlength="20"
-                />
-              </label>
-              <label>
-                試行条件
-                <select id="condition">
-                  <option value="manual">手押し</option>
-                  <option value="rest">静止</option>
-                  <option value="slow">ゆっくり</option>
-                  <option value="fast">速め</option>
-                  <option value="hold">長押し</option>
-                </select>
-              </label>
               <details>
-                <summary>検出設定（暫定値）</summary>
-                <div id="settings">
-                  <label>
-                    押下閾値
-                    <input required type="number" min="1" max="4095" value="150" />
-                  </label>
-                  <label>
-                    解放閾値
-                    <input required type="number" min="1" max="4095" value="150" />
-                  </label>
-                  <label>
-                    静止幅
-                    <input required type="number" min="1" max="4095" value="55" />
-                  </label>
-                  <label>
-                    最小間隔 (ms)
-                    <input required type="number" min="1" max="10000" value="250" />
-                  </label>
-                  <label>
-                    連続静止窓数
-                    <input required type="number" min="1" max="4095" value="3" />
-                  </label>
-                </div>
+                <summary>計測設定</summary>
+                <label>
+                  素子 ID
+                  <input
+                    id="sensor"
+                    value="S01"
+                    required
+                    pattern="[a-zA-Z0-9_]{1,20}"
+                    maxlength="20"
+                  />
+                </label>
+                <label>
+                  試行条件
+                  <select id="condition">
+                    <option value="manual">手押し</option>
+                    <option value="rest">静止</option>
+                    <option value="slow">ゆっくり</option>
+                    <option value="fast">速め</option>
+                    <option value="hold">長押し</option>
+                  </select>
+                </label>
+                <details>
+                  <summary>検出設定（暫定値）</summary>
+                  <div id="settings">
+                    <label>
+                      押下閾値
+                      <input required type="number" min="1" max="4095" value="150" />
+                    </label>
+                    <label>
+                      解放閾値
+                      <input required type="number" min="1" max="4095" value="150" />
+                    </label>
+                    <label>
+                      静止幅
+                      <input required type="number" min="1" max="4095" value="55" />
+                    </label>
+                    <label>
+                      最小間隔 (ms)
+                      <input required type="number" min="1" max="10000" value="250" />
+                    </label>
+                    <label>
+                      連続静止窓数
+                      <input required type="number" min="1" max="4095" value="3" />
+                    </label>
+                  </div>
+                </details>
+                <small>記録は再読み込みで消えます。停止後にCSVを保存してください。</small>
               </details>
-              <small>記録は再読み込みで消えます。停止後にCSVを保存してください。</small>
             </form>
             <div id="result" hidden>
               <label>
@@ -216,57 +142,76 @@
               </label>
               <p id="diff"></p>
             </div>
-            <button id="action"></button>
-            <button id="next">次の計測へ</button>
-            <button id="disconnect">切断</button>
-          </article>
+
+            <div class="actions">
+              <button id="action" class="primary"></button>
+              <button id="next">再計測</button>
+              <button id="reconnect">再接続</button>
+            </div>
+          </div>
         </div>
+        <button id="previewLink">
+          一般利用版のプレビュー
+          <span aria-hidden="true">↗</span>
+        </button>
       </section>
+      <!-- 一般利用版のプレビュー -->
+      <div hidden id="preview">
+        <button id="back">←　計測ラボに戻る</button>
+        <nav aria-label="一般利用版のプレビュー">
+          <button>フォーム</button>
+          <button>クーポン</button>
+          <button>マイページ</button>
+        </nav>
+        <!-- フォーム -->
+        <section hidden aria-label="フォーム">
+          <article>
+            <small>サンプル　/　実測値ではありません</small>
+            <h2>足圧マップ</h2>
+            <div class="feet">
+              <svg viewBox="0 0 200 170">
+                <g id="foot-left"></g>
+                <g transform="translate(200 0) scale(-1 1)" id="foot-right"></g>
+              </svg>
+            </div>
+            <h3>左右バランス</h3>
+            <div class="flex items-center justify-between gap-3">
+              左足 46%
+              <span>右足 54%</span>
+            </div>
+            <div class="balance"></div>
+            <p>右かかとに最も荷重がかかっています。</p>
+          </article>
+        </section>
 
-      <!-- フォーム -->
-      <section hidden aria-label="フォーム">
-        <article>
-          <small>サンプル　/　実測値ではありません</small>
-          <h2>足圧マップ</h2>
-          <div class="feet">
-            <svg viewBox="0 0 200 140">
-              <g id="foot-left"></g>
-              <g transform="translate(105)" id="foot-right"></g>
-            </svg>
-          </div>
-          <h3>左右バランス</h3>
-          <div class="flex items-center justify-between gap-3">
-            左足 46%
-            <span>右足 54%</span>
-          </div>
-          <div class="balance"></div>
-          <p>荷重の大きい部位　① 右かかと　② 左母趾球　③ 左かかと</p>
-        </article>
-      </section>
+        <!-- クーポン -->
+        <section hidden aria-label="クーポン">
+          <article>
+            <small>交換体験用サンプル・店舗利用不可</small>
+            <h2 id="points"></h2>
+            <div id="offers"></div>
+            <p role="status" id="redeemed"></p>
+          </article>
+        </section>
 
-      <!-- クーポン -->
-      <section hidden aria-label="クーポン">
-        <article>
-          <small>交換体験用サンプル・店舗利用不可</small>
-          <h2 id="points"></h2>
-          <div id="offers"></div>
-          <p role="status" id="redeemed"></p>
-        </article>
-      </section>
-
-      <!-- マイページ -->
-      <section hidden aria-label="マイページ">
-        <article>
-          <small>サンプル　/　実測値ではありません</small>
-          <h2>週間発電量（Wh）</h2>
-          <div id="history-bars"></div>
-          <h3>校内ランキング</h3>
-          <p>1　Y.K　18,420歩</p>
-          <p>2　R.T　15,980歩</p>
-          <p>3　あなた　14,210歩</p>
-        </article>
-      </section>
-      <footer>© 2026 SouldentiX. All rights reserved.</footer>
+        <!-- マイページ -->
+        <section hidden aria-label="マイページ">
+          <article>
+            <small>サンプル　/　実測値ではありません</small>
+            <h2>今週の発電量</h2>
+            <strong class="total">
+              5.68
+              <small>Wh</small>
+            </strong>
+            <div id="history-bars"></div>
+            <h3>校内ランキング</h3>
+            <p>1　Y.K　18,420歩</p>
+            <p>2　R.T　15,980歩</p>
+            <p>3　あなた　14,210歩</p>
+          </article>
+          <footer>© 2026 SouldentiX. All rights reserved.</footer>
+        </section>
+      </div>
     </main>
 
     <!-- Bluetooth 接続 -->
@@ -295,7 +240,8 @@
           <small>Bluetooth Low Energy</small>
         </div>
       </div>
-      <button id="choose" autofocus>機器を選択</button>
+      <button class="primary" id="choose" autofocus>機器を選択</button>
+      <button id="cancel" hidden>接続をキャンセル</button>
       <details>
         <summary>機器が表示されないとき</summary>
         <p>
