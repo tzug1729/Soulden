@@ -10,15 +10,26 @@ PVDF圧電素子の手押し試験で、ESP32から受信した波形と押下�
 
 公開URLはデプロイ結果に表示されます。[GitHub Pages の設定ガイド](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
-配信対象はワークフローに列挙したファイルだけです。公開リポジトリでは配信対象外でもコミットした資料を閲覧できるため、コミット前に対象ファイルを確認してください。
+配信対象はビルド後の dist と LICENSEだけです。公開リポジトリでは配信対象外でもコミットした資料を閲覧できるため、コミット前に対象ファイルを確認してください。
 
 ## ローカル起動
 
-PCでは index.html をChromeまたはEdgeで開く。接続機能が使えない場合はこのフォルダで次を実行し、http://localhost:8000 を開く。
+Node.js 24 を使用します。初回は npm ci で依存関係をインストールしてください。
 
-    python -m http.server 8000 --bind 127.0.0.1
+    npm run dev
+    npm run check
+    npm run build
+    npm run preview
 
-iPhoneで試す場合は index.html、style.css、ルートのJSファイル5本、docs/icon.png を同じ構成でHTTPS配信し、Bluefyで開く。Safari標準での直接接続は想定しない。資料を含むtmpは配信不要。
+開発時は dev が表示する localhost のURLを開きます。iPhone では GitHub Pages の HTTPS URL を Bluefy で開きます。index.html の直接起動には対応していません。
+
+## コード構成
+
+- index.html に画面別のマークアップ、src/style.css に Tailwind CSS と固有のスタイルを置きます。
+- src/main.ts が画面遷移と計測操作を管理します。
+- src/device.ts は Bluetooth 通信、src/session.ts は押下解析、src/wave.ts は描画、src/csv.ts は保存を担当します。
+- src/samples.ts はサンプル画面専用です。
+- npm run format で Prettier による整形を実行します。
 
 ## 実機試験
 
