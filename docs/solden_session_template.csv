@@ -1,0 +1,1 @@
+﻿session_id,started_at_utc,sensor_id,side,condition,elapsed_ms,max_adc,min_adc,baseline_adc,p2p_adc,contact_event,ambiguous_event,contact_count,interval_ms,estimated_steps,reference_contacts,algorithm_version,press_threshold_adc,release_threshold_adc,quiet_threshold_adc,min_interval_ms,quiet_windows,end_status,invalid_count

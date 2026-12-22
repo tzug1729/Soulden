@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ソルデン | 計測ラボ</title><link rel="icon" href="docs/icon.png"><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside><strong><img src="docs/icon.png" alt="">ソルデン</strong><nav></nav><small>SOULDENTIX　/　DCON</small></aside>
+<main>
+<header><h1>ホーム</h1><button id="status">未接続</button></header>
+<section>
+<div class="hero">
+<svg viewBox="0 0 310 270" aria-hidden="true" id="art"><defs><linearGradient id="mint" x2="1" y2="1"><stop stop-color="#baffcb"/><stop offset="1" stop-color="#28beac"/></linearGradient></defs>
+<g transform="translate(165 133) rotate(28)" id="sole"></g>
+<path d="M2 154H65L80 127 98 177 116 88 133 151 147 136 162 154H295" stroke="#ffe376" fill="none" stroke-width="3"/></svg>
+<small>MEASUREMENT　 /　 01</small><h2>手押し計測</h2><p>センサーを押した回数と<br>波形の変化を記録します。</p><button id="go">機器を接続　→</button></div>
+<h3>計測データ</h3><div class="metrics" id="summary"></div>
+<h3>計測の流れ</h3><article id="guide"><div><b>01</b>Solden に接続</div><div><b>02</b>手を離して記録開始</div><div><b>03</b>停止してCSV保存</div></article>
+</section>
+<section hidden>
+<div class="grid"><div>
+<article><div class="row"><h3>センサー波形</h3><small id="time">0.0 秒</small></div>
+<p>最大 <b id="max">—</b>　最小 <b id="min">—</b>　基準 <b id="base">—</b></p>
+<canvas></canvas><small>ADC カウント　/　直近200点　 ·　実線 最大　破線 最小　点線 基準</small></article>
+<div class="metrics" id="stats"></div></div>
+<article><h3>手押し計測</h3><p role="status" id="notice"></p>
+<form id="setup">
+<label>素子 ID<input id="sensor" value="S01" required pattern="[a-zA-Z0-9_]{1,20}" maxlength="20"></label>
+<label>試行条件<select id="condition"><option value="manual">手押し</option><option value="rest">静止</option><option value="slow">ゆっくり</option><option value="fast">速め</option><option value="hold">長押し</option></select></label>
+<details><summary>検出設定（暫定値）</summary><div id="settings"></div></details>
+<small>記録は再読み込みで消えます。停止後にCSVを保存してください。</small></form>
+<div id="result" hidden><label>目視で数えた回数（任意）<input type="number" id="reference" min="0" max="999999" step="1"></label><p id="diff"></p></div>
+<button id="action"></button><button id="next">次の計測へ</button><button id="disconnect">切断</button></article></div>
+</section>
+<section hidden><article><small>サンプル　/　実測値ではありません</small><h2>足圧マップ</h2>
+<div class="feet"><svg viewBox="0 0 200 140"><g id="foot-left"></g><g transform="translate(105)" id="foot-right"></g></svg></div>
+<h3>左右バランス</h3><div class="row">左足 46%<span>右足 54%</span></div><div class="balance"></div><p>荷重の大きい部位　① 右かかと　② 左母趾球　③ 左かかと</p></article></section>
+<section hidden><article><small>交換体験用サンプル・店舗利用不可</small><h2 id="points"></h2><div id="offers"></div><p role="status" id="redeemed"></p></article></section>
+<section hidden><article><small>サンプル　/　実測値ではありません</small><h2>週間発電量（Wh）</h2><div id="history-bars"></div><h3>校内ランキング</h3><p>1　Y.K　18,420歩</p><p>2　R.T　15,980歩</p><p>3　あなた　14,210歩</p></article></section>
+<footer>© 2026 SouldentiX. All rights reserved.</footer>
+</main>
+<dialog id="pair" aria-labelledby="pairTitle" aria-describedby="pairMessage">
+  <div class="row">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l13 11-6 5V2l6 5L5 18"/></svg>
+    <button id="dismiss" aria-label="閉じる">×</button>
+  </div>
+  <h2 id="pairTitle">機器を接続</h2>
+  <p id="pairMessage" role="status"></p>
+  <div class="target"><img src="docs/icon.png" alt=""><div>Solden<small>Bluetooth Low Energy</small></div></div>
+  <button id="choose" autofocus>機器を選択</button>
+  <details><summary>機器が表示されないとき</summary>
+    <p>端末のBluetoothをオンにし、機器を近くに置いてください。nRF Connectなどで接続中の場合は、先に切断してください。</p>
+  </details>
+</dialog>
+<script src="device.js"></script><script src="session.js"></script><script src="csv.js"></script><script src="samples.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,10 @@
+/tmp/
+*.csv
+!docs/solden_session_template.csv
+*.pdf
+/check*.png
+/_site/
+node_modules/
+.env*
+.DS_Store
+Thumbs.db
