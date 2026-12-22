@@ -1,3 +1,4 @@
+import sensorDiagram from './sensor.svg?raw';
 import './samples';
 import { Trial, type Sample } from './session';
 import { Csv } from './csv';
@@ -17,6 +18,19 @@ function element<K extends string>(id: K) {
   const el = document.getElementById(id);
   if (!el) throw Error('Missing element: ' + id);
   return el as K extends keyof Elements ? Elements[K] : HTMLElement;
+}
+const signal = element('signal');
+signal.innerHTML = sensorDiagram;
+function pulse() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  signal.querySelector('.pulse')?.animate(
+    [
+      { strokeDasharray: '20 100', strokeDashoffset: '20', opacity: 0 },
+      { opacity: 1, offset: 0.22 },
+      { strokeDasharray: '20 100', strokeDashoffset: '-100', opacity: 0 },
+    ],
+    450,
+  );
 }
 const nav = document.querySelector('nav')!;
 const tabs = nav.querySelectorAll('button');
@@ -86,7 +100,9 @@ function refresh() {
 
 function sample(p: Sample | null) {
   if (trial?.end) return;
+  const previousCount = trial?.count;
   trial?.add(p);
+  if (trial?.count !== previousCount) pulse();
   if (p) {
     points.push(p);
     if (points.length > 200) points.shift();
@@ -117,7 +133,7 @@ function update(message: string) {
   element('next').hidden = element('result').hidden = !done;
   element('reconnect').hidden = !done || !!closeDevice;
   element('notice').textContent = message;
-  element('introNote').textContent = message || 'Bluetooth 対応の Solden を使用します';
+  element('introNote').textContent = message || 'Bluetooth 対応の Soulden を使用します';
   refresh();
 }
 function stop(reason: string) {
@@ -154,7 +170,7 @@ function connect() {
   element('cancel').hidden = true;
   const supported = !!bluetooth?.requestDevice;
   element('pairMessage').textContent = supported
-    ? 'センサーの電源を入れ、次の画面で「Solden」を選択してください。'
+    ? 'センサーの電源を入れ、次の画面で「Soulden」を選択してください。'
     : 'この環境ではBluetoothに接続できません。HTTPSでPCのChrome・Edge、またはiPhoneのBluefyをお試しください。';
   element('choose').disabled = !supported;
   element('choose').textContent = '機器を選択';
@@ -199,6 +215,7 @@ element('choose').onclick = async () => {
         ? '再接続しました。前の記録を保存してから再計測できます。'
         : '波形を確認し、手を離して記録を開始してください。',
     );
+    pulse();
     element('action').focus({ preventScroll: true });
   } catch (e) {
     if (id !== attempt) return;
@@ -236,7 +253,7 @@ element('next').onclick = () => {
   points = [];
   element('reference').value = '';
   element('diff').textContent = '';
-  update(closeDevice ? '素子から手を離してください。' : 'Solden に接続してください。');
+  update(closeDevice ? '素子から手を離してください。' : 'Soulden に接続してください。');
 };
 element('setup').onsubmit = (e) => e.preventDefault();
 element('action').onclick = async () => {

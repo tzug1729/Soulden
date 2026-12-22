@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 250" fill="none">
-  <title>Solden 圧電フィルム</title>
-  <defs>
+  <title>Soulden 圧電フィルム</title>
+  <defs><radialGradient id="charge"><stop stop-color="#b8e84b" stop-opacity=".8"/><stop offset="1" stop-color="#00a878" stop-opacity="0"/></radialGradient>
     <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
-      <circle cx="4" cy="4" r=".75" fill="#a8b6b1"/>
+      <circle cx="4" cy="4" r=".75" fill="#00a878" opacity=".48"/>
     </pattern>
     <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse">
       <path d="M0 0v4" stroke="#58716a" stroke-width=".6"/>
@@ -19,11 +19,11 @@
     <path d="M-80 -11h42l15 -15H95v46H-23L-38 12h-42" stroke="white" stroke-width="3"/>
     <rect x="-92" y="-31" width="28" height="56" rx="3" fill="#263633"/>
     <g fill="#dcb978" stroke="#fff7d9"><circle cx="-78" cy="-11" r="6"/><circle cx="-78" cy="12" r="6"/></g>
-    <circle cx="38" cy="-3" r="26" fill="#fafafa" stroke="#00875f"/>
-    <circle cx="38" cy="-3" r="21" stroke="#00875f" stroke-dasharray="2 3"/>
-    <path d="M38 -15l-7 13h7l-2 11 10-15h-7l4-9z" fill="#00875f"/>
+    <circle cx="38" cy="-3" r="53" fill="url(#charge)"/><path class="pulse" d="M-128 -11H-40L-23 -26H38V-3" stroke="#b8e84b" stroke-width="5" pathLength="100" opacity="0"/><circle cx="38" cy="-3" r="26" fill="#e5f7ef" stroke="#00a878"/>
+    <circle cx="38" cy="-3" r="21" stroke="#00a878" stroke-dasharray="2 3"/>
+    <path d="M38 -15l-7 13h7l-2 11 10-15h-7l4-9z" fill="#00a878"/>
   </g>
   <g stroke="#63726e" stroke-width=".8"><path d="M191 92L146 47H56M118 178l34 30h124"/></g>
-  <g fill="#00875f"><circle cx="191" cy="92" r="3"/><circle cx="118" cy="178" r="3"/></g>
+  <g fill="#00a878"><circle cx="191" cy="92" r="3"/><circle cx="118" cy="178" r="3"/></g>
   <g fill="#47504d" font-family="monospace" font-size="11" letter-spacing="1"><text x="56" y="40">PVDF</text><text x="218" y="201">OUTPUT</text></g>
 </svg>

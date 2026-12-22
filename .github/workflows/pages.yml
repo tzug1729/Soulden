@@ -1,4 +1,4 @@
-name: Publish Solden
+name: Publish Soulden
 on:
   push:
     branches: [main]

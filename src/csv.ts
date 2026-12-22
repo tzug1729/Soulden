@@ -7,7 +7,7 @@ export const Csv = (() => {
     const suffix = [reference, 'press-v1', ...trial.config, trial.end, trial.invalid];
     const lines = trial.rows.map((row) => [...prefix, ...row, ...suffix].join(','));
     const name =
-      'solden_' +
+      'soulden_' +
       trial.started.slice(0, 19).replace('T', '_').replace(/[-:]/g, '') +
       '_' +
       trial.id +

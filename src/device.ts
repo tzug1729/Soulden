@@ -33,7 +33,7 @@ export const Device = (() => {
   }
   async function open(sample: (value: Sample | null) => void, lost: () => void) {
     const device = await bluetooth!.requestDevice({
-      filters: [{ name: 'Solden' }],
+      filters: [{ name: 'Soulden' }],
       optionalServices: [service],
     });
     let channel: Channel | undefined,

@@ -50,7 +50,7 @@ main.js が検証済みの同じサンプルを波形と解析に渡す。記録
 
 PCはChromeまたはEdge、iPhoneは[Bluefy](https://apps.apple.com/us/app/bluefy-web-ble-browser/id1492822055)を検証候補とし、HTTPSで配信する。[iOS版Safari標準ではWeb Bluetooth非対応](https://caniuse.com/web-bluetooth)。機能検出で接続できない場合は対応ブラウザの案内とデモを表示する。nRF Connectでの通知確認は機器単体の検査とし、Webアプリへの転送は想定しない。
 
-- 機器名 Solden、Service UUID は 6e400001-b5a3-f393-e0a9-e50e24dcca9e、Notify UUID は 6e400003-b5a3-f393-e0a9-e50e24dcca9e。
+- 機器名 Soulden、Service UUID は 6e400001-b5a3-f393-e0a9-e50e24dcca9e、Notify UUID は 6e400003-b5a3-f393-e0a9-e50e24dcca9e。
 - 共有されたESP32コードではA0を1系統だけ読み、各ループ末尾に delay(2) を入れる。前後の差が300以下で中央だけが両隣から300超離れると、中央を両隣の整数平均に置換する。300は孤立スパイクの補正用で、押下判定には流用しない。
 - 前回送信から50ms以上で補正後の最大・最小を通知し、集計をリセットする。毎秒約20組。時刻・通番がないため欠損数や窓内のピーク順序は確定できない。
 - UTF-8の「最大,最小」を十進整数2個、0 ≤ 最小 ≤ 最大 ≤ 4095 で検証する。起動直後の未集計値 0,4095 などは除外し、不正件数を記録する。
@@ -68,7 +68,7 @@ PCはChromeまたはEdge、iPhoneは[Bluefy](https://apps.apple.com/us/app/bluef
 
 ## 6. CSVと試行管理
 
-[ヘッダー見本](docs/solden_session_template.csv)に従い、1試行1ファイル、1有効通知1行とする。ファイル名は solden_YYYYMMDD_HHmmss_試行ID.csv、UTF-8 BOM付き、改行はCRLF。文字列中の引用符は二重化し、条件は選択式、目視回数は非負整数に限定する。
+[ヘッダー見本](docs/solden_session_template.csv)に従い、1試行1ファイル、1有効通知1行とする。ファイル名は soulden_YYYYMMDD_HHmmss_試行ID.csv、UTF-8 BOM付き、改行はCRLF。文字列中の引用符は二重化し、条件は選択式、目視回数は非負整数に限定する。
 
 | 列群 | 意味 |
 |---|---|

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>ソルデン | 計測ラボ</title>
+    <title>ソルデン Soulden | 計測ラボ</title>
     <link rel="icon" href="docs/icon.png" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -33,12 +33,15 @@
               </svg>
               機器を接続
             </button>
-            <small id="introNote">Bluetooth 対応の Solden を使用します</small>
+            <small id="introNote">Bluetooth 対応の Soulden を使用します</small>
           </div>
         </div>
         <div id="measurement" hidden>
           <div class="flex items-center justify-between">
-            <h1 id="phase">ライブ波形</h1>
+            <div class="flex items-center gap-2">
+              <div id="signal" aria-hidden="true"></div>
+              <h1 id="phase">ライブ波形</h1>
+            </div>
             <button id="disconnect">切断</button>
           </div>
           <div id="stats" class="grid grid-cols-3 gap-3" hidden>
@@ -174,6 +177,11 @@
                 <g transform="translate(200 0) scale(-1 1)" id="foot-right"></g>
               </svg>
             </div>
+            <div class="scale">
+              低荷重
+              <span></span>
+              高荷重
+            </div>
             <h3>左右バランス</h3>
             <div class="flex items-center justify-between gap-3">
               左足 46%
@@ -188,9 +196,22 @@
         <section hidden aria-label="クーポン">
           <article>
             <small>交換体験用サンプル・店舗利用不可</small>
-            <h2 id="points"></h2>
-            <div id="offers"></div>
+            <h2>保有ポイント</h2>
+            <div class="total flex items-center gap-2">
+              <svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true">
+                <path fill="currentColor" d="M17 0L1 21H12L9 36 27 13H15Z" />
+              </svg>
+              <span id="points"></span>
+              <small>pt</small>
+            </div>
             <p role="status" id="redeemed"></p>
+            <div id="wallet" hidden>
+              <h3>保有クーポン</h3>
+              <div id="owned"></div>
+              <small>再読み込みでリセットされます。</small>
+            </div>
+            <h3>交換できる特典</h3>
+            <div id="offers"></div>
           </article>
         </section>
 
@@ -200,20 +221,56 @@
             <small>サンプル　/　実測値ではありません</small>
             <h2>今週の発電量</h2>
             <strong class="total">
-              5.68
+              <span id="energy"></span>
               <small>Wh</small>
             </strong>
             <div id="history-bars"></div>
+            <p id="peak"></p>
+            <small>曜日を選ぶと歩数と発電量を確認できます。</small>
+            <p id="dayData" role="status"></p>
             <h3>校内ランキング</h3>
-            <p>1　Y.K　18,420歩</p>
-            <p>2　R.T　15,980歩</p>
-            <p>3　あなた　14,210歩</p>
+            <table aria-label="校内ランキング">
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>名前</th>
+                  <th>歩数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Y.K</td>
+                  <td>18,420 歩</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>R.T</td>
+                  <td>15,980 歩</td>
+                </tr>
+                <tr class="me">
+                  <td>3</td>
+                  <td>あなた</td>
+                  <td>14,210 歩</td>
+                </tr>
+              </tbody>
+            </table>
           </article>
           <footer>© 2026 SouldentiX. All rights reserved.</footer>
         </section>
       </div>
     </main>
 
+    <dialog id="exchange" aria-labelledby="exchangeTitle">
+      <h2 id="exchangeTitle">クーポンを模擬交換</h2>
+      <p id="benefit"></p>
+      <p id="after"></p>
+      <small>サンプルのため店舗では使用できません。</small>
+      <form method="dialog">
+        <button value="confirm" class="primary">交換する</button>
+        <button value="cancel" autofocus>キャンセル</button>
+      </form>
+    </dialog>
     <!-- Bluetooth 接続 -->
     <dialog id="pair" aria-labelledby="pairTitle" aria-describedby="pairMessage">
       <div class="flex items-center justify-between gap-3">
@@ -236,7 +293,7 @@
       <div class="target">
         <img src="docs/icon.png" alt="" />
         <div>
-          Solden
+          Soulden
           <small>Bluetooth Low Energy</small>
         </div>
       </div>

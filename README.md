@@ -6,7 +6,7 @@ PVDF圧電素子の手押し試験で、ESP32から受信した波形と押下�
 
 1. このフォルダをリポジトリのルートとし、隠しファイルの .github/workflows/pages.yml と .gitignore を含めて main にプッシュします。
 2. GitHubの Settings → Pages → Build and deployment → Source で GitHub Actions を選びます。
-3. Actions → Publish Solden → Run workflow で main を指定します。以後は main へのプッシュ時に更新されます。
+3. Actions → Publish Soulden → Run workflow で main を指定します。以後は main へのプッシュ時に更新されます。
 
 公開URLはデプロイ結果に表示されます。[GitHub Pages の設定ガイド](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
@@ -33,7 +33,9 @@ Node.js 24 を使用します。初回は npm ci で依存関係をインスト�
 
 ## 実機試験
 
-1. ESP32を起動し、nRF Connectなど他の接続を解除する。機器を接続 → 機器を選択 → Solden の順に進む。
+ESP32 側は BLEDevice::init("Soulden"); に設定します。旧名 Solden は検索対象外です。サービスと通知の UUID は変更ありません。
+
+1. ESP32を起動し、nRF Connectなど他の接続を解除する。機器を接続 → 機器を選択 → Soulden の順に進む。
 2. 条件「静止」で記録を開始。無荷重のまま40通知を待つ。30秒間の誤検出数を記録し停止する。
 3. 目視回数を入力し、CSVを保存。ダウンロード先や「ファイル」で開き、件数、最終行の回数、試行条件を確認する。ページを閉じると記録は消える。
 4. 「次の計測へ」から手押し10回を試す。押下で最小値が下がるか確認する。逆極性では検出結果を採用しない。初期の検出設定は未校正。静止幅は無荷重時の変動を踏まえて調整する。
