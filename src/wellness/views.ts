@@ -1,107 +1,117 @@
-import { icon } from './icons';
-import { chart, wave } from './charts';
-import { recent, sum, periods, type Activity, type Period } from './activity';
-import { balanceOf, catalog, weeklyGoal, type Account } from './account';
+﻿import { icon } from './icons';
+import { recent, shortDate, type Activity } from './activity';
+import type { Account } from './account';
+import sensor from '../sensor.svg';
 import { distanceMeters } from './steps';
 
 export const pages = {
   home: 'ホーム',
-  walk: 'フォーム',
-  bolt: '発電',
+  walk: '歩行',
+  bolt: '波形',
   gift: 'リワード',
   user: 'マイページ',
 };
 export type Page = keyof typeof pages;
 export type View = {
   page: Page;
-  period: Period;
-  selected?: number;
   activity: Activity;
   account: Account;
   busy: boolean;
+  recording?: Activity['recording'];
 };
 export const fmt = (n: number) => n.toLocaleString('ja-JP');
 export const escapeText = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const label = (id: Parameters<typeof icon>[0], title: string) =>
   `<div class="label">${icon(id)}${title}</div>`;
-const value = (n: number | string | undefined, unit: string) =>
-  `<div class="value">${typeof n === 'number' ? fmt(n) : (n ?? '—')}<em>${unit}</em></div>`;
-const progress = (percent: number, cls = '') =>
-  `<div class="track ${cls}"><div style="width:${Math.min(100, Math.max(0, percent))}%"></div></div>`;
-const status = (a: Activity) => (a.connected ? '計測中' : '未接続');
-const today = (a: Activity) => recent(a, 1)[0];
-const balance = (a: Activity) =>
-  a.leftPercent === undefined
-    ? ''
-    : `<div class="card">${label('balance', '荷重バランス')}<div class="balance"><div><span>左足</span>${fmt(a.leftPercent)}%</div><div>${fmt(100 - a.leftPercent)}%<span>右足</span></div></div>${progress(a.leftPercent, 'split')}</div>`;
-const hero = (a: Activity) =>
-  label('bolt', '今日の発電量') + value(today(a).energyMWh?.toFixed(2), 'mWh');
-function distance(steps: number | undefined, cm: number) {
-  if (steps === undefined) return '—';
+const value = (n: number, unit: string) => `<div class="value">${fmt(n)}<em>${unit}</em></div>`;
+const progress = (percent: number) =>
+  `<div class="track"><div style="width:${Math.min(100, percent)}%"></div></div>`;
+export function status(v: View) {
+  if (v.busy) return '接続中…';
+  if (!v.activity.connected) return '未接続';
+  return v.recording?.trace.length ? '接続済み・記録中' : '接続済み・受信待ち';
+}
+const today = (v: View) => recent(v.activity, 1)[0].steps;
+const control = (v: View) =>
+  `<button class="primary" data-action="connect" ${v.busy ? 'disabled' : ''}>${v.busy ? '接続中…' : v.activity.connected ? '記録を停止して切断' : 'PVDFセンサーに接続'}</button>`;
+const lab = `<button class="card" data-action="lab"><div class="row">${label('lab', '手押し計測ラボ')}${icon('next')}</div><p>素子ID・試行条件・押下回数・波形CSV</p></button>`;
+const saveTrial = (v: View) =>
+  v.recording?.count && !v.activity.connected
+    ? `<button class="primary" data-action="raw">${icon('save')}波形CSVを保存</button>`
+    : '';
+const setup = `<button class="card" data-action="goal"><div class="row">${label('goal', '目標・歩幅・検出設定')}${icon('next')}</div></button>`;
+function distance(steps: number, cm: number) {
   const m = distanceMeters(steps, cm);
   return m >= 1000 ? (m / 1000).toFixed(2) + ' km' : fmt(m) + ' m';
 }
-function home({ activity: a, account }: View) {
-  const { steps, energyMWh } = today(a);
-  const delta =
-    a.score !== undefined && a.previousScore !== undefined
-      ? a.score - a.previousScore
-      : undefined;
-  let total = 0;
-  const trend = [0, ...(a.intervals ?? []).map((d) => (total += d.energyMWh))];
+function summary(v: View) {
+  const { account, activity } = v;
+  const steps = today(v);
+  if (steps === undefined)
+    return `<div class="card stack">${label('walk', '今日の歩行記録')}<p>今日はまだ記録がありません。最初の有効な通知を受信すると、推定歩数と距離を表示します。</p></div>`;
+  return `<button class="card stack" data-page="walk"><div class="row">${label('walk', '今日の推定歩数')}<small>${activity.connected ? '本日累計' : '保存済み'}</small></div>
+ <div class="row"><b class="metric">${fmt(steps)} 歩</b><b class="metric">${distance(steps, account.stepCm)}</b></div>
+ ${progress((steps * 100) / account.goal)}<p>目標 ${fmt(account.goal)} 歩 ・ 1歩 ${account.stepCm} cm で推定</p></button>`;
+}
+function home(v: View) {
+  const a = v.activity;
   return `<div class="date hint">${label('date', a.asOf.toLocaleDateString('ja-JP', { dateStyle: 'full' }))}</div>
- <button class="hero" data-page="${energyMWh === undefined ? 'user' : 'bolt'}">${energyMWh === undefined ? label('shoe', '今日の歩数') + value(steps, '歩') + progress((100 * (steps ?? 0)) / account.goal) : hero(a) + wave(trend)}</button>
- <button class="card points" data-page="gift">${icon('coin', 'coin')}<div>保有ポイント（デモ）${value(balanceOf(account), 'pt')}</div>${icon('next')}</button>
- <div class="pair"><button class="card" data-action="goal">${label('shoe', energyMWh === undefined ? '歩数目標' : '歩数')}${value(energyMWh === undefined ? account.goal : steps, '歩')}<p class="hint">${energyMWh === undefined ? '目標を変更' : '目標 ' + fmt(account.goal) + ' 歩'}</p></button>
- <button class="card" data-page="walk">${label('walk', 'フォーム')}${value(a.score, '/ 100')}<p class="hint">${delta === undefined ? '未評価' : '前回より ' + (delta >= 0 ? '+' : '') + delta}</p></button></div>
- <button class="card" data-action="goal"><div class="row">${label('walk', '移動距離（推定）')}<b>${distance(steps, account.stepCm)}</b></div><p>1歩 ${account.stepCm} cm</p></button>
- ${balance(a)}<button class="card" data-page="user"><div class="row">${label('signal', 'インソール')}<small>${status(a)}</small></div></button>`;
+ <div class="hero">${label('signal', 'PVDF 1素子 ・ 歩行試験')}
+ <h2>${a.connected ? status(v) : v.busy ? '機器を選択してください' : 'センサーは未接続です'}</h2>
+ <p>${a.connected ? '画面を開いたまま計測してください。停止後に波形CSVを保存できます。' : 'Soulden に接続して波形と推定歩数を記録します。'}</p>${control(v)}</div>
+ ${summary(v)}
+ <button class="card" data-page="bolt"><div class="row">${label('bolt', v.recording?.count ? '波形・記録データ' : '波形を見る')}${icon('next')}</div>${v.recording?.unsaved ? '<p>未保存の記録があります。</p>' : ''}</button>
+ ${lab}
+ <button class="card points" data-page="gift">${icon('gift', 'coin')}<div>リワード<p>歩行記録で獲得したバッジ</p></div>${icon('next')}</button>`;
 }
-function form({ activity: a }: View) {
-  const pressure = a.pressure
-    ? `<img class="pressure" src="${escapeText(a.pressure.url)}" alt="${escapeText(a.pressure.description)}">`
-    : a.origin === 'demo'
-      ? '<div class="map" role="img" aria-label="圧力分布の例。赤が強く青が弱い"></div>'
-      : '<p>圧力分布は未計測です。</p>';
-  return `<div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" stroke="#deefdb"/><circle cx="50" cy="50" r="46" stroke="#159750" pathLength="100" stroke-dasharray="${a.score ?? 0} 100"/></svg>フォームスコア<b>${a.score ?? '—'}</b>/ 100</div>
- <div class="card">足裏の圧力${pressure}</div>
- ${balance(a)}<div class="pair"><div class="card">${label('clock', '接地時間')}${value(a.contactMs, 'ms')}</div><div class="card">${label('shoe', 'ケイデンス')}${value(a.cadence, '歩/分')}</div></div>`;
+function walk(v: View) {
+  return `${summary(v)}<div class="card stack">${label('chart', '直近7日間の記録')}
+ ${historyRows(v, 7)}
+ <button class="primary" data-action="chart">履歴と日別CSV</button></div>${setup}
+ <p>1素子の信号から検出したピークを1歩として推定します。片足の装着位置や振動で誤差が生じます。左右差・足圧分布・フォームは評価できません。</p>`;
 }
-function energy({ activity: a, period, selected }: View) {
-  return `<div class="hero">${hero(a)}</div><div class="tabs">${Object.entries(periods)
-    .map(
-      ([id, title]) =>
-        `<button data-period="${id}" aria-pressed="${id === period}">${title}</button>`,
-    )
-    .join('')}</div>
- ${chart(a, period, selected)}
- <div class="card power"><div class="row">${label('bolt', '瞬時電力')}${value(a.powerMW?.at(-1)?.toFixed(2), 'mW')}</div>${wave(a.powerMW ?? [], true)}</div>`;
+export function historyRows(v: View, count: number) {
+  return (
+    recent(v.activity, count)
+      .reverse()
+      .filter((d) => d.steps !== undefined)
+      .map(
+        (d) =>
+          `<div class="row record"><span>${shortDate(d.date)}</span><b>${fmt(d.steps!)} 歩</b>${distance(d.steps!, v.account.stepCm)}</div>`,
+      )
+      .join('') || '<p>この期間の記録はありません。</p>'
+  );
 }
-function rewards({ activity: a, account }: View) {
-  const points = balanceOf(account);
-  const steps = sum(recent(a).map((d) => d.steps));
-  const percent = (100 * (steps ?? 0)) / weeklyGoal;
-  return `<div class="gold">${label('coin', '保有ポイント（デモ）')}${value(points, 'pt')}</div>
- ${catalog.map(({ title, cost, id }) => `<div class="card reward"><div class="photo ${id}"></div><div>${title}${value(cost, 'pt')}<button class="outline" data-item="${id}" ${cost > points ? 'disabled' : ''}>${cost > points ? '残高不足' : '交換'}</button></div></div>`).join('')}
- <div class="card challenge">${label('goal', '直近7日間の歩数チャレンジ')}${steps === undefined ? '<p>7日分の記録が揃うと表示されます。</p>' : progress(percent) + value(steps, '歩 / ' + fmt(weeklyGoal) + ' 歩（' + Math.floor(percent) + '%）')}</div>
- <button class="row" data-action="orders">交換履歴（${account.orders.length}）${icon('next')}</button>`;
+function waveform(v: View) {
+  const r = v.recording;
+  return `<div class="card stack"><div class="row">${label('bolt', 'PVDF 1素子')}<small>${v.activity.connected ? status(v) : r?.count ? '停止済み' : '未接続'}</small></div>
+ ${
+   r?.count
+     ? `<p>${r.started.toLocaleString('ja-JP')} 開始 ・ ${r.end === 'disconnected' ? '通信中断' : r.end ? '記録終了' : '記録中'}</p>
+ <canvas aria-label="直近のADC最大値（実線）と最小値（破線）"></canvas>
+ <div class="stats"><p>最大 ADC<b id="high"></b></p><p>最小 ADC<b id="low"></b></p><p>振幅 ADC<b id="amp"></b></p></div>
+ <p id="counts"></p><p>しきい値 ${r.threshold} ADC ・ 1歩 ${r.stepCm} cm</p>`
+     : '<p>有効な通知を受信すると、ここに波形が表示されます。</p>'
+ }
+ <p>50 ms ごとの最大値（実線）と最小値（破線）を表示します。発電量は測定していません。</p>
+ ${saveTrial(v)}${control(v)}</div>
+ <div class="card stack">${label('save', '研究用データ')}<p>歩行試験は接続と同時に記録を開始します。波形は一時保存です。停止後、次の試験やページ移動の前にCSVを保存してください。</p></div>${lab}`;
 }
-function profile({ activity: a, account, busy }: View) {
-  const menu = [
-    ['goal', '目標・歩幅・検出設定'],
-    ['chart', '計測履歴'],
-    ['save', 'CSV出力'],
-    ['lab', '計測ラボ（手押し）'],
-  ] as const;
-  return `<button class="profile" data-action="user">${icon('user', 'avatar')}<span id="nickname">${escapeText(account.name)}</span>${icon('next')}</button>
- <div class="card"><div class="row">${label('signal', 'スマートインソール')}<small>${status(a)}</small></div><div class="product" role="img" aria-label="スマートインソール"></div>
- <button class="primary" data-action="connect" ${busy ? 'disabled' : ''}>${busy ? '接続中…' : a.connected ? '歩数計測を停止' : '接続して歩数を計測'}</button>
- <p>歩数は波形からの推定です。画面を開いたままご利用ください。</p>
- ${a.connected || busy ? '' : `<button data-action="switch">${a.origin === 'demo' ? '自分の歩数を見る' : '仮データに戻る'}</button>`}</div>
- <div class="card menu">${menu.map(([id, title]) => `<button data-action="${id}">${label(id, title)}${icon('next')}</button>`).join('')}</div>`;
+function rewards(v: View) {
+  const days = recent(v.activity, 28);
+  const best = Math.max(0, ...days.map((d) => d.steps ?? 0));
+  const badges = [1, 100, 1000, 5000];
+  return `<div class="gold">${label('gift', '歩行バッジ')}<h2>${badges.filter((n) => n <= best).length} / ${badges.length} 獲得</h2><p>直近28日間の1日あたりの最多推定歩数で判定します。</p></div>
+ <div class="card stack">${badges.map((n) => `<div class="row record ${best >= n ? 'earned' : ''}">${label('goal', fmt(n) + ' 歩')}<small>${best >= n ? '達成' : '未達成'}</small></div>${progress((best * 100) / n)}`).join('')}</div>
+ <button class="card" data-action="chart"><div class="row">${label('chart', '歩行記録を確認')}${icon('next')}</div></button><p>この端末の記録を使用します。ポイント付与や特典交換は準備中です。</p>`;
 }
-const views = { home, walk: form, bolt: energy, gift: rewards, user: profile };
+function profile(v: View) {
+  return `<button class="profile" data-action="user">${icon('user', 'avatar')}<span id="nickname">${escapeText(v.account.name)}</span>${icon('next')}</button>
+ <div class="card stack"><div class="row">${label('signal', 'PVDF 1素子')}<small>${status(v)}</small></div><img class="sensor" src="${sensor}" alt="試験用の圧電フィルム">${control(v)}${saveTrial(v)}</div>
+ ${setup}<button class="card" data-action="chart"><div class="row">${label('chart', '歩行履歴・日別CSV')}${icon('next')}</div></button>${lab}`;
+}
+const views = { home, walk, bolt: waveform, gift: rewards, user: profile };
 export function screen(view: View) {
   return '<h1>' + pages[view.page] + '</h1>' + views[view.page](view);
 }

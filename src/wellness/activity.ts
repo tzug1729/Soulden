@@ -1,26 +1,29 @@
 import { distanceMeters } from './steps';
+import type { Recording } from './recording';
 // One snapshot has one provenance. Missing measurements stay absent.
-export type Origin = 'demo' | 'measured' | 'estimated';
-export const originLabel = { demo: '仮データ', measured: '実測', estimated: '推定' };
+export type Origin = 'measured' | 'estimated';
+export const originLabel = { measured: '実測', estimated: '推定' };
 export interface Daily {
   date: Date;
   steps?: number;
-  energyMWh?: number;
 }
 export interface Activity {
   origin: Origin;
   connected: boolean;
   asOf: Date;
   days: readonly Daily[];
-  // Energy per time interval, not cumulative readings.
-  intervals?: readonly { hour: number; energyMWh: number }[];
-  powerMW?: readonly number[];
-  score?: number;
-  previousScore?: number;
-  leftPercent?: number;
-  contactMs?: number;
-  cadence?: number;
-  pressure?: { url: string; description: string };
+  recording?: Pick<
+    Recording,
+    | 'count'
+    | 'trace'
+    | 'invalid'
+    | 'started'
+    | 'threshold'
+    | 'stepCm'
+    | 'steps'
+    | 'end'
+    | 'unsaved'
+  >;
 }
 export interface ActivitySource {
   subscribe(receive: (snapshot: Activity) => void): () => void;
@@ -37,35 +40,13 @@ export function recent(a: Activity, count = 7) {
     return byDay.get(date.getTime()) ?? { date };
   });
 }
-export function sum(values: readonly (number | undefined)[]) {
-  let total = 0;
-  for (const n of values) {
-    if (n === undefined || !Number.isFinite(n)) return undefined;
-    total += n;
-  }
-  return values.length ? total : undefined;
-}
-export const periods = { day: '日', week: '週', month: '月' };
-export type Period = keyof typeof periods;
-export function series(a: Activity, period: Period) {
-  if (period === 'day')
-    return (a.intervals ?? []).map((d) => ({ label: d.hour + '時', amount: d.energyMWh }));
-  if (period === 'week')
-    return recent(a).map((d) => ({ label: shortDate(d.date), amount: d.energyMWh }));
-  const days = recent(a, 28);
-  return Array.from({ length: 4 }, (_, i) => {
-    const week = days.slice(i * 7, i * 7 + 7);
-    return { label: shortDate(week[0].date) + '〜', amount: sum(week.map((d) => d.energyMWh)) };
-  });
-}
 export function historyCsv(a: Activity, stepCm: number) {
-  const rows = recent(a).filter((d) => d.energyMWh !== undefined || d.steps !== undefined);
+  const rows = recent(a, 28).filter((d) => d.steps !== undefined);
   return [
-    '日付,発電量(mWh),歩数,種別,歩幅(cm),推定距離(m)',
+    '日付,推定歩数,種別,歩幅(cm),推定距離(m)',
     ...rows.map((d) =>
       [
         d.date.getFullYear() + '/' + shortDate(d.date),
-        d.energyMWh?.toFixed(2),
         d.steps,
         originLabel[a.origin],
         stepCm,

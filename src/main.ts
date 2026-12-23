@@ -1,5 +1,5 @@
 import sensorDiagram from './sensor.svg?raw';
-import './samples';
+
 import { Trial, type Sample } from './session';
 import { Csv } from './csv';
 import { Device, bluetooth } from './device';
@@ -32,11 +32,6 @@ function pulse() {
     450,
   );
 }
-const nav = document.querySelector('nav')!;
-const tabs = nav.querySelectorAll('button');
-tabs.forEach((button, index) => {
-  button.onclick = () => show(index);
-});
 const canvas = document.querySelector('canvas')!;
 let closeDevice: (() => void) | null = null;
 let trial: Trial | null = null;
@@ -44,22 +39,6 @@ let busy = false;
 let points: Sample[] = [];
 let frame = 0;
 const active = () => trial && !trial.end;
-
-function show(index: number) {
-  document.querySelectorAll('#preview section').forEach((el, i) => {
-    (el as HTMLElement).hidden = i !== index;
-    tabs[i].setAttribute('aria-pressed', String(i === index));
-  });
-  window.scrollTo(0, 0);
-}
-function preview(open: boolean) {
-  element('lab').hidden = open;
-  element('preview').hidden = !open;
-  window.scrollTo(0, 0);
-  if (!open) draw();
-}
-element('previewLink').onclick = () => preview(true);
-element('back').onclick = () => preview(false);
 
 function draw() {
   drawWave(canvas, points, trial?.base ?? null);
@@ -162,7 +141,6 @@ const pair = element('pair');
 let attempt = 0;
 
 function connect() {
-  preview(false);
   if (closeDevice) {
     element('action').focus();
     return;
@@ -291,5 +269,5 @@ window.addEventListener('beforeunload', (e) => {
     e.returnValue = '';
   }
 });
-show(0);
+
 update('');

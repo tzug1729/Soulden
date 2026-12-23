@@ -1,26 +1,18 @@
 import { Device, bluetooth } from '../device';
-import { demo } from './demo';
+import { drawWave } from '../wave';
+import { historyCsv, type ActivitySource } from './activity';
+import { loadAccount, maxGoal, persist } from './account';
+import {
+  escapeText,
+  navigation,
+  pages,
+  screen,
+  status,
+  historyRows,
+  type Page,
+  type View,
+} from './views';
 import { Walking } from './walking';
-import {
-  historyCsv,
-  originLabel,
-  periods,
-  recent,
-  shortDate,
-  type ActivitySource,
-} from './activity';
-import {
-  balanceOf,
-  catalog,
-  initialPoints,
-  loadAccount,
-  maxGoal,
-  persist,
-  redeem,
-} from './account';
-import { escapeText, fmt, navigation, pages, screen, type Page, type View } from './views';
-import { distanceMeters } from './steps';
-
 const main = document.querySelector('main')!;
 const nav = document.querySelector('nav')!;
 const modal = document.querySelector('dialog')!;
@@ -31,17 +23,17 @@ const view: View = {
   account,
   activity: { origin: 'estimated', connected: false, days: [], asOf: new Date() },
   page: 'home',
-  period: 'week',
+
   busy: false,
 };
 let previousContent = '';
 function render() {
-  const a = view.activity;
-  const status = originLabel[a.origin] + (a.connected ? '・歩数計測中' : '');
-  if (badge.textContent !== status) badge.textContent = status;
+  const state = status(view);
+  if (badge.textContent !== state) badge.textContent = state;
   const content = screen(view);
   if (content !== previousContent) {
     main.innerHTML = content;
+    draw();
     previousContent = content;
   }
   if (nav.querySelector<HTMLButtonElement>('[aria-current]')?.dataset.page !== view.page)
@@ -50,9 +42,10 @@ function render() {
 let unsubscribe: (() => void) | undefined;
 function use(source: ActivitySource) {
   unsubscribe?.();
-  view.selected = undefined;
+
   unsubscribe = source.subscribe((activity) => {
     view.activity = activity;
+    view.recording = activity.recording;
     render();
   });
 }
@@ -96,54 +89,63 @@ function edit(profile: boolean) {
     save();
   };
 }
-function download() {
+
+function draw() {
+  const r = view.recording;
+  const canvas = main.querySelector('canvas');
+  if (!r || !canvas) return;
+  const p = r.trace.at(-1);
+  drawWave(canvas, r.trace, null);
+  document.querySelector('#high')!.textContent = String(p?.max ?? '—');
+  document.querySelector('#low')!.textContent = String(p?.min ?? '—');
+  document.querySelector('#amp')!.textContent = p ? String(p.max - p.min) : '—';
+  document.querySelector('#counts')!.textContent =
+    '通知 ' + r.count + ' 件 ・ 無効 ' + r.invalid + ' 件 ・ 推定 ' + r.steps + ' 歩';
+}
+window.setInterval(() => {
+  if (view.page === 'bolt' && walking.connected) draw();
+}, 100);
+window.addEventListener('resize', draw);
+function download(csv: string, name: string) {
   const a = document.createElement('a');
-  const activity = view.activity;
-  a.href = URL.createObjectURL(
-    new Blob(['\uFEFF' + historyCsv(activity, account.stepCm)], {
-      type: 'text/csv;charset=utf-8',
-    }),
-  );
-  a.download = 'soulden-' + activity.origin + '.csv';
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 function history() {
-  const activity = view.activity;
-  const rows = recent(activity)
-    .reverse()
-    .map(
-      (d) =>
-        `<div class="row">${shortDate(d.date)}<b>${d.steps === undefined ? '—' : fmt(d.steps) + ' 歩・' + fmt(distanceMeters(d.steps, account.stepCm)) + ' m'}</b>${d.energyMWh === undefined ? '' : d.energyMWh.toFixed(2) + ' mWh'}</div>`,
-    );
   show(
-    '過去7日間（' + originLabel[activity.origin] + '）',
-    `<p>推定距離は1歩 ${account.stepCm} cm で計算</p>` +
-      rows.join('') +
-      '<button class="primary" data-action="save">CSV出力</button>',
+    '歩行履歴（直近28日）',
+    '<p>歩数・距離は推定です。現在の歩幅 ' +
+      account.stepCm +
+      ' cm で再計算しています。</p>' +
+      historyRows(view, 28) +
+      (view.activity.days.length
+        ? '<button class="primary" data-action="save">日別CSVを保存</button>'
+        : ''),
   );
 }
-function exchange(id: string) {
-  const item = catalog.find((item) => item.id === id);
-  if (!item) return;
-  show(
-    item.title + 'と交換',
-    `<p>デモ専用です。実際の商品やクーポンは発行されません。</p>交換後の残高　${fmt(balanceOf(account) - item.cost)} pt<button class="primary">${item.cost} pt で交換する</button>`,
+function allowReplace() {
+  return (
+    !walking.recording?.unsaved || confirm('未保存の波形が失われます。破棄して続けますか？')
   );
-  modal.querySelector<HTMLButtonElement>('.primary')!.onclick = () => {
-    if (redeem(account, id)) save();
-  };
 }
 async function connect() {
   if (view.busy) return;
-  if (walking.connected) return walking.stop();
+  if (walking.connected) {
+    walking.stop();
+    view.page = 'bolt';
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (!bluetooth?.requestDevice)
     return show('Bluetooth を利用できません', 'HTTPS で Chrome または Edge をお試しください。');
+  if (!allowReplace()) return;
   view.busy = true;
   render();
   try {
-    await walking.start(account.threshold);
-    if (view.activity.origin === 'demo') use(walking);
+    await walking.start(account.threshold, account.stepCm);
   } catch (e) {
     show(
       '歩数計測',
@@ -161,35 +163,34 @@ const actions: Record<string, () => void> = {
   user: () => edit(true),
   goal: () => edit(false),
   chart: history,
-  save: download,
-  switch: () => use(view.activity.origin === 'demo' ? walking : demo),
+  save: () => download(historyCsv(view.activity, account.stepCm), 'soulden-daily.csv'),
+  raw: () => {
+    const r = walking.recording;
+    if (!r?.end || !r.count) return;
+    download(r.csv(), 'soulden-pvdf-' + r.started.getTime() + '.csv');
+    r.saved = true;
+    render();
+    show('波形CSV', 'ダウンロードを開始しました。ファイルの保存先をご確認ください。');
+  },
   connect,
   lab: () => {
     if (view.busy) return show('機器に接続中です', '接続が完了してから開いてください。');
+    if (walking.recording?.unsaved) {
+      show(
+        '波形を保存してください',
+        '波形タブで記録を停止し、CSVを保存してから手押し計測ラボを開いてください。<button class="primary" data-action="review">波形を開く</button>',
+      );
+      return;
+    }
     if (walking.connected && !confirm('歩数計測を停止して計測ラボへ移動しますか？')) return;
     walking.stop();
     location.href = './lab.html';
   },
-  orders: () =>
-    show(
-      '交換履歴（デモ）',
-      account.orders
-        .slice()
-        .reverse()
-        .map((o) => `<div class="row">${escapeText(o.title)}<b>−${fmt(o.cost)} pt</b></div>`)
-        .join('') +
-        (account.orders.length
-          ? '<button data-action="reset">デモ残高をリセット</button>'
-          : '交換履歴はありません。'),
-    ),
-  reset: () =>
-    show(
-      '交換履歴を消去しますか？',
-      `デモ残高を${fmt(initialPoints)} pt に戻します。<button class="primary" data-action="confirmReset">リセットする</button>`,
-    ),
-  confirmReset: () => {
-    account.orders = [];
-    save();
+  review: () => {
+    modal.close();
+    view.page = 'bolt';
+    render();
+    window.scrollTo(0, 0);
   },
 };
 document.addEventListener('click', (event) => {
@@ -201,23 +202,17 @@ document.addEventListener('click', (event) => {
     render();
     window.scrollTo(0, 0);
   }
-  if (d.period || d.bar !== undefined) {
-    if (d.period && Object.hasOwn(periods, d.period)) {
-      view.period = d.period as View['period'];
-      view.selected = undefined;
-    } else view.selected = Number(d.bar);
-    render();
-    main
-      .querySelector<HTMLButtonElement>(
-        d.period ? '[data-period][aria-pressed=true]' : '[data-bar][aria-pressed=true]',
-      )
-      ?.focus({ preventScroll: true });
-  }
-  if (d.item) exchange(d.item);
+
   if (d.action) actions[d.action]?.();
+});
+window.addEventListener('beforeunload', (e) => {
+  if (walking.recording?.unsaved) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
 });
 window.addEventListener('pagehide', () => unsubscribe?.());
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) use(view.activity.origin === 'demo' ? demo : walking);
+  if (event.persisted) use(walking);
 });
-use(walking.hasHistory ? walking : demo);
+use(walking);
