@@ -1,7 +1,7 @@
-﻿import { icon } from './icons';
+import { icon } from './icons';
 import { recent, shortDate, type Activity } from './activity';
 import type { Account } from './account';
-import sensor from '../sensor.svg';
+
 import { distanceMeters } from './steps';
 
 export const pages = {
@@ -106,10 +106,17 @@ function rewards(v: View) {
  <div class="card stack">${badges.map((n) => `<div class="row record ${best >= n ? 'earned' : ''}">${label('goal', fmt(n) + ' 歩')}<small>${best >= n ? '達成' : '未達成'}</small></div>${progress((best * 100) / n)}`).join('')}</div>
  <button class="card" data-action="chart"><div class="row">${label('chart', '歩行記録を確認')}${icon('next')}</div></button><p>この端末の記録を使用します。ポイント付与や特典交換は準備中です。</p>`;
 }
-function profile(v: View) {
-  return `<button class="profile" data-action="user">${icon('user', 'avatar')}<span id="nickname">${escapeText(v.account.name)}</span>${icon('next')}</button>
- <div class="card stack"><div class="row">${label('signal', 'PVDF 1素子')}<small>${status(v)}</small></div><img class="sensor" src="${sensor}" alt="試験用の圧電フィルム">${control(v)}${saveTrial(v)}</div>
- ${setup}<button class="card" data-action="chart"><div class="row">${label('chart', '歩行履歴・日別CSV')}${icon('next')}</div></button>${lab}`;
+function profile({ account }: View) {
+  return `<button class="profile" data-action="user">${icon('user', 'avatar')}<span id="nickname"><p>この端末の表示名</p>${escapeText(account.name)}</span>${icon('next')}</button>
+ <div class="card menu"><button type="button" disabled>${label('user', 'アカウント情報')}<small>準備中</small></button></div>
+ <h2 class="group-title">歩行・計測設定</h2>
+ <div class="card menu">
+ <button data-action="goal">${label('goal', '1日の目標')}<span>${fmt(account.goal)} 歩 ${icon('next')}</span></button>
+ <button data-action="goal">${label('walk', '歩幅')}<span>${account.stepCm} cm ${icon('next')}</span></button>
+ <button data-action="goal">${label('signal', '検出しきい値')}<span>${account.threshold} ADC ${icon('next')}</span></button></div>
+ <h2 class="group-title">データ管理</h2>
+ <div class="card menu"><button data-action="chart">${label('chart', '歩行履歴・日別CSV')}${icon('next')}</button></div>
+ <p>表示名・設定・歩行履歴は、このブラウザに保存されます。</p>`;
 }
 const views = { home, walk, bolt: waveform, gift: rewards, user: profile };
 export function screen(view: View) {

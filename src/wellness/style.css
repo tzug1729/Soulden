@@ -421,3 +421,29 @@ canvas {
     padding: 15px 18px;
   }
 }
+.group-title {
+  font-size: 15px;
+  margin: 14px 3px 0;
+}
+.menu button span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #42535c;
+  font-size: 14px;
+}
+.menu button:disabled {
+  opacity: 1;
+  color: #65767c;
+  background: transparent;
+  transform: none;
+}
+.menu button:disabled svg {
+  color: inherit;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
