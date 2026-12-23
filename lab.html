@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ソルデン Soulden | 計測ラボ</title>
+    <link rel="icon" href="docs/icon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="flex items-center justify-between">
+      <a class="brand" href="./" aria-label="ホームに戻る">
+        <img src="docs/icon.png" alt="" />
+        ソルデン
+      </a>
+      <button id="status">未接続</button>
+    </header>
+    <main>
+      <!-- 計測ラボ : 接続前はデータ領域を表示しない -->
+      <section id="lab" aria-label="計測ラボ">
+        <div id="intro">
+          <img src="/src/sensor.svg" alt="薄いフィルムと2本の端子からなる圧電センサー" />
+          <div>
+            <h1>手押し計測</h1>
+            <p>
+              センサーを押すたびに、波形の変化と
+              <br />
+              押した回数を確認できます。
+            </p>
+            <button class="primary" id="go">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6l12 11-6 5V2l6 5L6 18" />
+              </svg>
+              機器を接続
+            </button>
+            <small id="introNote">Bluetooth 対応の Soulden を使用します</small>
+          </div>
+        </div>
+        <div id="measurement" hidden>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div id="signal" aria-hidden="true"></div>
+              <h1 id="phase">ライブ波形</h1>
+            </div>
+            <button id="disconnect">切断</button>
+          </div>
+          <div id="stats" class="grid grid-cols-3 gap-3" hidden>
+            <div>
+              押下回数
+              <strong>
+                <span id="count"></span>
+                <small>回</small>
+              </strong>
+            </div>
+            <div>
+              経過時間
+              <strong id="time"></strong>
+            </div>
+            <div id="gap">
+              押下間隔
+              <strong>
+                <span id="interval"></span>
+                <small>ms</small>
+              </strong>
+            </div>
+          </div>
+          <figure hidden id="trace">
+            <canvas aria-label="最大値と最小値の波形、直近200点"></canvas>
+            <figcaption>
+              <span>
+                最大
+                <b id="max"></b>
+              </span>
+              <span>
+                最小
+                <b id="min"></b>
+              </span>
+              <span id="baseline">
+                基準
+                <b id="base"></b>
+              </span>
+              <span>
+                振幅
+                <b id="amplitude"></b>
+              </span>
+            </figcaption>
+          </figure>
+          <p id="notice" role="status"></p>
+          <div id="controls">
+            <form id="setup">
+              <details>
+                <summary>計測設定</summary>
+                <label>
+                  素子 ID
+                  <input
+                    id="sensor"
+                    value="S01"
+                    required
+                    pattern="[a-zA-Z0-9_]{1,20}"
+                    maxlength="20"
+                  />
+                </label>
+                <label>
+                  試行条件
+                  <select id="condition">
+                    <option value="manual">手押し</option>
+                    <option value="rest">静止</option>
+                    <option value="slow">ゆっくり</option>
+                    <option value="fast">速め</option>
+                    <option value="hold">長押し</option>
+                  </select>
+                </label>
+                <details>
+                  <summary>検出設定（暫定値）</summary>
+                  <div id="settings">
+                    <label>
+                      押下閾値
+                      <input required type="number" min="1" max="4095" value="150" />
+                    </label>
+                    <label>
+                      解放閾値
+                      <input required type="number" min="1" max="4095" value="150" />
+                    </label>
+                    <label>
+                      静止幅
+                      <input required type="number" min="1" max="4095" value="55" />
+                    </label>
+                    <label>
+                      最小間隔 (ms)
+                      <input required type="number" min="1" max="10000" value="250" />
+                    </label>
+                    <label>
+                      連続静止窓数
+                      <input required type="number" min="1" max="4095" value="3" />
+                    </label>
+                  </div>
+                </details>
+                <small>記録は再読み込みで消えます。停止後にCSVを保存してください。</small>
+              </details>
+            </form>
+            <div id="result" hidden>
+              <label>
+                目視で数えた回数（任意）
+                <input type="number" id="reference" min="0" max="999999" step="1" />
+              </label>
+              <p id="diff"></p>
+            </div>
+
+            <div class="actions">
+              <button id="action" class="primary"></button>
+              <button id="next">再計測</button>
+              <button id="reconnect">再接続</button>
+            </div>
+          </div>
+        </div>
+        <button id="previewLink">
+          旧プレビュー（参考）
+          <span aria-hidden="true">↗</span>
+        </button>
+      </section>
+      <!-- 一般利用版のプレビュー -->
+      <div hidden id="preview">
+        <button id="back">←　計測ラボに戻る</button>
+        <nav aria-label="一般利用版のプレビュー">
+          <button>フォーム</button>
+          <button>クーポン</button>
+          <button>マイページ</button>
+        </nav>
+        <!-- フォーム -->
+        <section hidden aria-label="フォーム">
+          <article>
+            <small>サンプル　/　実測値ではありません</small>
+            <h2>足圧マップ</h2>
+            <div class="feet">
+              <svg viewBox="0 0 200 170">
+                <g id="foot-left"></g>
+                <g transform="translate(200 0) scale(-1 1)" id="foot-right"></g>
+              </svg>
+            </div>
+            <div class="scale">
+              低荷重
+              <span></span>
+              高荷重
+            </div>
+            <h3>左右バランス</h3>
+            <div class="flex items-center justify-between gap-3">
+              左足 46%
+              <span>右足 54%</span>
+            </div>
+            <div class="balance"></div>
+            <p>右かかとに最も荷重がかかっています。</p>
+          </article>
+        </section>
+
+        <!-- クーポン -->
+        <section hidden aria-label="クーポン">
+          <article>
+            <small>交換体験用サンプル・店舗利用不可</small>
+            <h2>保有ポイント</h2>
+            <div class="total flex items-center gap-2">
+              <svg width="28" height="36" viewBox="0 0 28 36" aria-hidden="true">
+                <path fill="currentColor" d="M17 0L1 21H12L9 36 27 13H15Z" />
+              </svg>
+              <span id="points"></span>
+              <small>pt</small>
+            </div>
+            <p role="status" id="redeemed"></p>
+            <div id="wallet" hidden>
+              <h3>保有クーポン</h3>
+              <div id="owned"></div>
+              <small>再読み込みでリセットされます。</small>
+            </div>
+            <h3>交換できる特典</h3>
+            <div id="offers"></div>
+          </article>
+        </section>
+
+        <!-- マイページ -->
+        <section hidden aria-label="マイページ">
+          <article>
+            <small>サンプル　/　実測値ではありません</small>
+            <h2>今週の発電量</h2>
+            <strong class="total">
+              <span id="energy"></span>
+              <small>Wh</small>
+            </strong>
+            <div id="history-bars"></div>
+            <p id="peak"></p>
+            <small>曜日を選ぶと歩数と発電量を確認できます。</small>
+            <p id="dayData" role="status"></p>
+            <h3>校内ランキング</h3>
+            <table aria-label="校内ランキング">
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>名前</th>
+                  <th>歩数</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Y.K</td>
+                  <td>18,420 歩</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>R.T</td>
+                  <td>15,980 歩</td>
+                </tr>
+                <tr class="me">
+                  <td>3</td>
+                  <td>あなた</td>
+                  <td>14,210 歩</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+          <footer>© 2026 SouldentiX. All rights reserved.</footer>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="exchange" aria-labelledby="exchangeTitle">
+      <h2 id="exchangeTitle">クーポンを模擬交換</h2>
+      <p id="benefit"></p>
+      <p id="after"></p>
+      <small>サンプルのため店舗では使用できません。</small>
+      <form method="dialog">
+        <button value="confirm" class="primary">交換する</button>
+        <button value="cancel" autofocus>キャンセル</button>
+      </form>
+    </dialog>
+    <!-- Bluetooth 接続 -->
+    <dialog id="pair" aria-labelledby="pairTitle" aria-describedby="pairMessage">
+      <div class="flex items-center justify-between gap-3">
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 6l13 11-6 5V2l6 5L5 18" />
+        </svg>
+        <button id="dismiss" aria-label="閉じる">×</button>
+      </div>
+      <h2 id="pairTitle">機器を接続</h2>
+      <p id="pairMessage" role="status"></p>
+      <div class="target">
+        <img src="docs/icon.png" alt="" />
+        <div>
+          Soulden
+          <small>Bluetooth Low Energy</small>
+        </div>
+      </div>
+      <button class="primary" id="choose" autofocus>機器を選択</button>
+      <button id="cancel" hidden>接続をキャンセル</button>
+      <details>
+        <summary>機器が表示されないとき</summary>
+        <p>
+          端末のBluetoothをオンにし、機器を近くに置いてください。nRF
+          Connectなどで接続中の場合は、先に切断してください。
+        </p>
+      </details>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

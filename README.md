@@ -1,6 +1,10 @@
-# ソルデン 研究版
+# ソルデン
 
-PVDF圧電素子の手押し試験で、ESP32から受信した波形と押下回数を記録するWebアプリです。記録はブラウザのメモリで処理し、CSVで保存できます。
+初回は5タブのウェルネス画面に仮データを表示します。マイページから Soulden に接続すると歩数を推定し、日別の歩数をブラウザに保存します。推定値とサンプルは別々に表示します。ポイント交換はデモ専用です。
+
+歩数は50 ms窓の最大値と最小値の差が70 ADC以上になると1歩と推定します。35 ADC以下の窓が2回続くと次の検出を許可し、250 ms未満の再検出は除外します。初期値は未校正です。装着時の振動でも加算されるため、静止時と既知の歩数で確認してください。画面を開いた状態で使用します。片足のイベントを自動で2倍にはしません。
+
+マイページの「目標・歩幅・検出設定」で感度と歩幅を変更できます。距離は歩数 × 現在の歩幅（初期値60 cm）で履歴とCSVも再計算します。検出設定は次回接続時に適用します。研究用の手押し試験は「計測ラボ」から開きます。
 
 ## GitHub Pages
 
@@ -25,13 +29,15 @@ Node.js 24 を使用します。初回は npm ci で依存関係をインスト�
 
 ## コード構成
 
-- index.html に画面別のマークアップ、src/style.css に Tailwind CSS と固有のスタイルを置きます。
-- src/main.ts が画面遷移と計測操作を管理します。
+- index.html と src/wellness/ が一般利用版です。main.ts でデータ供給元を選び、views.ts と charts.ts で表示します。prototype/ は独立した試作版で配信対象外です。
+- 実機の仕様が決まったら activity.ts の ActivitySource を実装し、main.ts で登録します。subscribe は最新の Activity を通知し、購読解除関数を返します。未取得の項目は省略し、仮データを補完に使いません。demo.ts と walking.ts が実装例です。
+- steps.ts は振幅と経過時間だけで判定します。受信形式の変換と日ごとの集計は walking.ts が担当します。テストは Node.js 24 で node --test tests/steps.test.mjs を実行します。
+- lab.html、src/style.css、src/main.ts が手押し計測ラボです。
 - src/device.ts は Bluetooth 通信、src/session.ts は押下解析、src/wave.ts は描画、src/csv.ts は保存を担当します。
 - src/samples.ts はサンプル画面専用です。
 - npm run format で Prettier による整形を実行します。
 
-## 実機試験
+## 計測ラボの実機試験
 
 ESP32 側は BLEDevice::init("Soulden"); に設定します。旧名 Solden は検索対象外です。サービスと通知の UUID は変更ありません。
 
