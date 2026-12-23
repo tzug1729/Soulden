@@ -26,7 +26,7 @@ void setup() {
   Serial.begin(115200);
   delay(1000); 
 
-  BLEDevice::init("Solden");
+  BLEDevice::init("Soulden");
   BLEServer* server = BLEDevice::createServer();
   server->setCallbacks(new ServerCallbacks());
   BLEService* service = server->createService(SERVICE_UUID);
