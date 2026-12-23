@@ -1,0 +1,531 @@
+﻿* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    15px Arial,
+    'Noto Sans JP',
+    'Yu Gothic UI',
+    sans-serif;
+  color: #123d32;
+  background: #e7ede7;
+  --green: #007d60;
+  --gold: #90631d;
+  --line: #e1e5dc;
+  --paper: #f8f8f2;
+}
+body {
+  max-width: 480px;
+  margin: auto;
+  background: var(--paper);
+  min-height: 100dvh;
+  padding: 22px 18px calc(94px + env(safe-area-inset-bottom));
+  font-weight: 600;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 48px;
+  transition:
+    background-color 0.18s,
+    transform 0.18s;
+}
+button:hover {
+  background-color: #eff5ec;
+}
+button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #129477;
+  outline-offset: 1px;
+}
+header,
+.row,
+nav,
+.tabs,
+.pair,
+.label,
+nav button,
+.primary,
+.menu button,
+.reward,
+.profile,
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.row,
+.menu button {
+  justify-content: space-between;
+}
+header {
+  padding: 0 4px;
+}
+strong {
+  font-size: 29px;
+  letter-spacing: -1.4px;
+  font-weight: 800;
+}
+small {
+  font-size: 12px;
+  background: #e1ede3;
+  border-radius: 99px;
+  padding: 5px 12px;
+  color: #245542;
+}
+main {
+  display: grid;
+  gap: 12px;
+}
+h1 {
+  font-size: 26px;
+  margin: 17px 3px 7px;
+  letter-spacing: 0.02em;
+}
+h2,
+p {
+  margin: 0;
+}
+p,
+.hint {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #52675d;
+}
+.date {
+  margin: -13px 4px 6px;
+}
+svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.label svg,
+.menu svg:first-child {
+  color: var(--green);
+}
+.card,
+.hero,
+.gold {
+  display: block;
+  border-radius: 18px;
+  background: white;
+  padding: 16px;
+  text-align: left;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 9px #213f2705;
+  width: 100%;
+}
+.hero,
+.gold {
+  color: white;
+  border: none;
+  background: linear-gradient(118deg, #096347, #103b30);
+  padding: 19px 20px;
+}
+.hero .label svg,
+.power .label svg {
+  color: #b8ef60;
+  fill: currentColor;
+}
+.power .label svg {
+  color: #76b72c;
+}
+.value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin-top: 9px;
+  font-variant-numeric: tabular-nums;
+}
+em {
+  font:
+    600 15px Arial,
+    sans-serif;
+  letter-spacing: 0;
+  margin-left: 5px;
+}
+.hero .value,
+.gold .value {
+  font-size: 50px;
+}
+.hero em,
+.gold em {
+  font-size: 23px;
+}
+.hero .label,
+.gold .label {
+  font-size: 17px;
+}
+.wave {
+  display: block;
+  width: 100%;
+  height: 60px;
+  stroke: none;
+  margin: 6px 0 -5px;
+}
+.gold {
+  background:
+    radial-gradient(
+      ellipse 75% 260% at 64% -100%,
+      transparent 67%,
+      #fff2 67.4%,
+      transparent 80%
+    ),
+    linear-gradient(120deg, #876027, #bd9552);
+  padding: 19px 22px;
+}
+.gold svg {
+  color: white;
+}
+.coin {
+  color: var(--gold);
+  width: 34px;
+  height: 34px;
+}
+.points {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.points .value {
+  margin-top: 4px;
+}
+.points svg:last-child,
+.profile svg:last-child {
+  margin-left: auto;
+}
+.pair {
+  align-items: stretch;
+}
+.pair > * {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+}
+.pair .label {
+  font-size: 14px;
+  gap: 7px;
+}
+.pair .hint {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.balance {
+  display: flex;
+  justify-content: space-around;
+  font-size: 22px;
+  margin: 8px 0;
+}
+.balance span {
+  font-size: 12px;
+  margin: 0 6px;
+}
+.track {
+  height: 10px;
+  border-radius: 10px;
+  background: #e7ebe5;
+  overflow: hidden;
+}
+.track div {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #07845d, #75ca51);
+}
+.split {
+  background: #abe571;
+}
+.gauge {
+  margin: 0 auto;
+  width: 201px;
+  aspect-ratio: 1;
+  justify-content: center;
+  flex-direction: column;
+  position: relative;
+  gap: 0;
+}
+.gauge svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  stroke-width: 7;
+}
+.gauge b {
+  font-size: 70px;
+  line-height: 1.08;
+  letter-spacing: -3px;
+}
+.map,
+.product,
+.photo {
+  background-image: url(reference.png);
+  background-repeat: no-repeat;
+}
+.map {
+  width: 100%;
+  max-width: 310px;
+  margin: 5px auto 0;
+  aspect-ratio: 294/202;
+  background-size: 595.92% auto;
+  background-position: 25.99% 60.6%;
+}
+.product {
+  width: 100%;
+  aspect-ratio: 290/160;
+  background-size: 604.14% auto;
+  background-position: 98.1% 39.35%;
+  margin: 8px auto 13px;
+}
+.photo {
+  width: 50%;
+  aspect-ratio: 142/111;
+  border-radius: 12px;
+  background-size: 1233.8% auto;
+  background-position: 67.45% 40.96%;
+}
+.smoothie {
+  background-position-y: 59.45%;
+}
+.reward {
+  padding: 10px;
+  gap: 15px;
+}
+.reward > div:last-child {
+  flex: 1;
+}
+.reward .value {
+  font-size: 23px;
+  color: var(--gold);
+  margin: 5px 0 8px;
+}
+.outline {
+  color: var(--gold);
+  border: 1px solid #b49155;
+  border-radius: 24px;
+  width: 100%;
+}
+.challenge .track {
+  margin: 14px 0 10px;
+}
+.challenge .value {
+  font-size: 25px;
+}
+.tabs {
+  background: #e6ede5;
+  border-radius: 14px;
+  padding: 3px;
+  gap: 0;
+}
+.tabs button,
+nav button {
+  flex: 1;
+  border-radius: 12px;
+}
+.tabs [aria-pressed='true'],
+.primary,
+.primary:hover {
+  background: var(--green);
+  color: white;
+}
+.chart {
+  display: flex;
+  height: 183px;
+  gap: 3%;
+  align-items: end;
+  background: repeating-linear-gradient(to top, #e4ebe4 0 1px, transparent 1px 25%);
+  margin: 14px 0 31px;
+}
+.chart button {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  font-size: 12px;
+}
+.chart i {
+  position: absolute;
+  bottom: 0;
+  width: 75%;
+  left: 12.5%;
+  background: linear-gradient(#a4df70, #64be69);
+  border-radius: 5px 5px 0 0;
+}
+.chart [aria-pressed='true'] i {
+  background: var(--green);
+}
+.chart span {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+}
+.power .value {
+  margin: 0;
+  font-size: 27px;
+}
+.profile {
+  width: 100%;
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+.avatar {
+  background: #daeadc;
+  color: #21754e;
+  border-radius: 50%;
+  padding: 12px;
+  width: 62px;
+  height: 62px;
+}
+.primary {
+  border-radius: 13px;
+  justify-content: center;
+  width: 100%;
+}
+.menu {
+  padding: 0 16px;
+}
+.menu button {
+  width: 100%;
+  min-height: 57px;
+}
+.menu button + button {
+  border-top: 1px solid var(--line);
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  width: min(100%, 480px);
+  background: #fffefa;
+  border-top: 1px solid var(--line);
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0;
+  padding: 6px 3px calc(7px + env(safe-area-inset-bottom));
+}
+nav button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  min-height: 55px;
+}
+nav [aria-current] {
+  color: var(--green);
+  font-weight: 800;
+  background: #e8f3e8;
+}
+dialog {
+  border: 0;
+  border-radius: 22px;
+  color: inherit;
+  width: min(92%, 400px);
+  padding: 23px;
+}
+dialog::backdrop {
+  background: #092c2480;
+}
+dialog[open],
+form {
+  display: grid;
+  gap: 16px;
+}
+dialog h2 {
+  font-size: 20px;
+}
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #a4bbae;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+dialog .row {
+  font-size: 14px;
+}
+@media (max-width: 365px) {
+  body {
+    padding-inline: 12px;
+  }
+  .pair > * {
+    padding: 11px;
+  }
+  .pair .label,
+  .reward {
+    font-size: 13px;
+  }
+  .value {
+    font-size: 27px;
+  }
+  nav button {
+    font-size: 11px;
+  }
+  .reward {
+    gap: 9px;
+  }
+}
+.reward {
+  display: flex;
+}
+.gauge {
+  width: 184px;
+}
+.map {
+  max-width: 290px;
+}
+#nickname {
+  overflow-wrap: anywhere;
+}
+.power .wave,
+dialog .wave {
+  overflow: visible;
+  margin-top: 16px;
+}
+@media (max-height: 860px) {
+  body {
+    padding-top: 14px;
+  }
+  h1 {
+    margin: 9px 3px 2px;
+  }
+  main {
+    gap: 9px;
+  }
+  .date {
+    margin: -4px 4px 2px;
+  }
+  .gauge {
+    width: 158px;
+  }
+  .gauge b {
+    font-size: 55px;
+  }
+  .map {
+    max-width: 265px;
+  }
+  .card:not(.menu, .reward) {
+    padding: 12px;
+  }
+  .hero {
+    padding: 15px 18px;
+  }
+}
