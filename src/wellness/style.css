@@ -1,4 +1,4 @@
-﻿* {
+* {
   box-sizing: border-box;
 }
 .hero .track {
@@ -10,12 +10,13 @@
     'Noto Sans JP',
     'Yu Gothic UI',
     sans-serif;
-  color: #123d32;
-  background: #e7ede7;
-  --green: #007d60;
-  --gold: #90631d;
-  --line: #e1e5dc;
-  --paper: #f8f8f2;
+  color: #172c30;
+  background: #edf4f5;
+  --brand: #00a878;
+  --green: #00785a;
+  --gold: #00785a;
+  --line: #dfe9ec;
+  --paper: #f7fafb;
 }
 body {
   max-width: 480px;
@@ -41,7 +42,7 @@ button {
     transform 0.18s;
 }
 button:hover {
-  background-color: #eff5ec;
+  background-color: #e8f7f3;
 }
 button:active {
   transform: scale(0.98);
@@ -74,17 +75,27 @@ header,
 header {
   padding: 0 4px;
 }
-strong {
-  font-size: 29px;
-  letter-spacing: -1.4px;
-  font-weight: 800;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.brand img {
+  mix-blend-mode: multiply;
+}
+#source {
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 small {
   font-size: 12px;
-  background: #e1ede3;
+  background: #edf1f4;
   border-radius: 99px;
   padding: 5px 12px;
-  color: #245542;
+  color: #42535c;
 }
 main {
   display: grid;
@@ -103,7 +114,7 @@ p,
 .hint {
   font-size: 13px;
   line-height: 1.65;
-  color: #52675d;
+  color: #51636d;
 }
 .date {
   margin: -13px 4px 6px;
@@ -136,9 +147,9 @@ svg {
 }
 .hero,
 .gold {
-  color: white;
-  border: none;
-  background: linear-gradient(118deg, #096347, #103b30);
+  color: #172c30;
+  border: 1px solid #c9ede2;
+  background: #e5f7ef;
   padding: 19px 20px;
 }
 .value {
@@ -168,19 +179,8 @@ em {
 .gold .label {
   font-size: 17px;
 }
-.gold {
-  background:
-    radial-gradient(
-      ellipse 75% 260% at 64% -100%,
-      transparent 67%,
-      #fff2 67.4%,
-      transparent 80%
-    ),
-    linear-gradient(120deg, #876027, #bd9552);
-  padding: 19px 22px;
-}
 .gold svg {
-  color: white;
+  color: var(--green);
 }
 .coin {
   color: var(--gold);
@@ -218,13 +218,13 @@ em {
 .track {
   height: 10px;
   border-radius: 10px;
-  background: #e7ebe5;
+  background: #e6edf0;
   overflow: hidden;
 }
 .track div {
   height: 100%;
   border-radius: 10px;
-  background: linear-gradient(90deg, #07845d, #75ca51);
+  background: var(--brand);
 }
 .challenge .track {
   margin: 14px 0 10px;
@@ -247,8 +247,8 @@ nav button {
   margin-bottom: 4px;
 }
 .avatar {
-  background: #daeadc;
-  color: #21754e;
+  background: #dcf7ee;
+  color: #00785a;
   border-radius: 50%;
   padding: 12px;
   width: 62px;
@@ -273,7 +273,7 @@ nav {
   position: fixed;
   bottom: 0;
   width: min(100%, 480px);
-  background: #fffefa;
+  background: #ffffff;
   border-top: 1px solid var(--line);
   left: 50%;
   transform: translateX(-50%);
@@ -290,7 +290,7 @@ nav button {
 nav [aria-current] {
   color: var(--green);
   font-weight: 800;
-  background: #e8f3e8;
+  background: #e0f8f0;
 }
 dialog {
   border: 0;
@@ -338,7 +338,7 @@ dialog .row {
   }
 }
 .hero .label svg {
-  color: #bcf76e;
+  color: var(--brand);
 }
 .hero h2,
 .gold h2 {
@@ -351,8 +351,8 @@ dialog .row {
   font-weight: 500;
 }
 .hero .primary {
-  background: #d1f59a;
-  color: #123d32;
+  background: var(--green);
+  color: white;
   margin-top: 17px;
 }
 .sensor {
@@ -396,7 +396,7 @@ canvas {
   color: var(--gold);
 }
 .gold {
-  background: linear-gradient(125deg, #725022, #91672f);
+  background: #e6f7f5;
 }
 #nickname {
   overflow-wrap: anywhere;
